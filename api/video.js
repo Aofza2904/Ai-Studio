@@ -25,7 +25,7 @@ module.exports = async function handler(req, res) {
   if (req.method === "OPTIONS") {
     res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-    return send(res, 204, {});
+    return send(res, 200, { ok: true });
   }
   if (req.method !== "POST") return send(res, 405, { error: "Method not allowed" });
 
