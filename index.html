@@ -3,7 +3,7 @@
 
 /* AS-011 responsive production layout */
 html{min-width:320px}body{overflow-x:hidden}.app{min-width:0}.main{min-width:0}.card,.hero,.scene{min-width:0}.scene-image{display:block;width:100%;height:auto;max-height:420px;object-fit:cover;border-radius:12px}.scene-image-placeholder{min-height:150px;display:grid;place-items:center;background:#0b1220;border:1px dashed #34415a;border-radius:12px;color:#9ba8bd}.scene-video video{width:100%;height:auto;max-height:min(62vw,520px);object-fit:contain}.actions button{max-width:100%;white-space:normal}.field{min-width:0}input,select,textarea{min-width:0}@media(max-width:850px){.app{display:block}.side{position:relative;top:auto;height:auto;padding:12px 14px}.nav{display:flex;flex-direction:row;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding-bottom:3px}.nav button{flex:0 0 auto}.main{padding:14px;width:100%}.top{flex-wrap:wrap}.pill{white-space:normal}.hero{padding:18px}.grid{grid-template-columns:minmax(0,1fr)}.card{padding:15px}.scenehead{align-items:flex-start;flex-wrap:wrap}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:480px){.main{padding:10px}.top h1{font-size:25px}.hero h2{font-size:21px}.fields{grid-template-columns:minmax(0,1fr)}.field.full{grid-column:auto}.actions{gap:7px}.actions button{flex:1 1 100%;width:100%}.stats{gap:6px}.stat{padding:8px}.stat small{font-size:10px}.scene{padding:11px}.scene-video video{max-height:58vh}}
-</style></head><body><div class="app"><aside class="side"><div class="brand">AOFZA <span>AI</span> STUDIO</div><div class="subbrand">YOUR AI FILM WORKSPACE</div><nav class="nav"><button class="active" data-tab="studio"><i>✦</i> สร้างหนัง AI</button><button data-tab="story"><i>▤</i> ห้องเขียนบท</button><button data-tab="export"><i>◫</i> ส่งออกผลงาน</button></nav><div class="sidefoot">CREATIVE STUDIO • VERSION 2.0</div></aside><main class="main"><div class="top"><div><div class="eyebrow">AI CINEMA WORKSPACE</div><h1>สร้างหนังสั้นด้วย AI</h1><div class="muted">จากไอเดียเดียว สู่บทหนังและแผนการผลิตครบชุด</div></div><div class="pill">● WORKSPACE พร้อมใช้งาน</div></div>
+</style></head><body><div class="app"><aside class="side"><div class="brand">AOFZA <span>AI</span> STUDIO</div><div class="subbrand">YOUR AI FILM WORKSPACE</div><nav class="nav"><button class="active" data-tab="studio"><i>✦</i> สร้างหนัง AI</button><button data-tab="story"><i>▤</i> ห้องเขียนบท</button><button data-tab="export"><i>◫</i> ส่งออกผลงาน</button></nav><div class="sidefoot">CREATIVE STUDIO • AS-014</div></aside><main class="main"><div class="top"><div><div class="eyebrow">AI CINEMA WORKSPACE</div><h1>สร้างหนังสั้นด้วย AI</h1><div class="muted">จากไอเดียเดียว สู่บทหนังและแผนการผลิตครบชุด</div></div><div class="pill">● WORKSPACE พร้อมใช้งาน</div></div>
 <section class="tab active" id="studio"><div class="hero"><div class="eyebrow">CREATE • DIRECT • PRODUCE</div><h2>เปลี่ยนจินตนาการ ให้กลายเป็นภาพยนตร์</h2><p>วางเรื่องย่อ เลือกแนวหนัง แล้วให้ระบบช่วยแตกพล็อต เขียนบท แบ่งฉาก บทพูด และพรอมป์สำหรับสร้างภาพยนตร์</p><button class="gold" onclick="generate()">⚡ สร้างหนังอัตโนมัติ</button></div><div class="grid"><div><div class="card"><h3>🎬 ตั้งค่าโปรเจกต์</h3><div class="fields"><div class="field full"><label>ชื่อเรื่อง</label><input id="title" value="น้องขนม กับประตูมิติแห่งดวงดาว"></div><div class="field"><label>แนวภาพยนตร์</label><select id="genre"><option>แฟนตาซี / ผจญภัย</option><option>ไซไฟ</option><option>สยองขวัญ</option><option>โรแมนติก</option><option>แอ็กชัน</option><option>ดราม่า</option><option>คอมเมดี้</option><option>สารคดี</option></select></div><div class="field"><label>ความยาว</label><select id="duration"><option value="1">1 นาที</option><option value="3" selected>3 นาที</option><option value="5">5 นาที</option><option value="10">10 นาที</option><option value="15">15 นาที</option></select></div><div class="field"><label>สไตล์ภาพ</label><select id="style"><option>ภาพยนตร์สมจริง Cinematic</option><option>Anime ญี่ปุ่น</option><option>3D Animation</option><option>การ์ตูน Pixar-like</option><option>Documentary</option></select></div><div class="field"><label>คุณภาพเป้าหมาย</label><select id="quality"><option value="768P" selected>768P HD+ (แนะนำ)</option><option value="1080P">1080P Full HD</option><option value="480P">480P ประหยัดเครดิต</option></select></div><div class="field"><label>ความยาวคลิปต่อ Scene</label><select id="clipDuration"><option value="5">5 วินาที</option><option value="8" selected>8 วินาที</option><option value="10">10 วินาที</option><option value="15">15 วินาที</option></select></div><div class="field full"><label>ไอเดีย / เนื้อเรื่องตั้งต้น</label><textarea id="idea">เด็กหญิงตัวน้อยพบประตูมิติลึกลับในห้องใต้หลังคา และต้องออกเดินทางช่วยดาวที่กำลังดับแสง ก่อนที่ความมืดจะกลืนกินทุกสิ่ง</textarea></div></div><div class="fields" style="margin-top:14px"><div class="field"><label>โทนเสียงพากย์</label><select id="voiceTone"><option>อบอุ่น เป็นธรรมชาติ</option><option>ผู้บรรยายภาพยนตร์</option><option>สดใส ร่าเริง</option><option>จริงจัง เข้มข้น</option></select></div><div class="field"><label>รูปแบบเสียงพากย์</label><select id="voiceType"><option>เสียงผู้หญิง</option><option>เสียงผู้ชาย</option><option>แยกเสียงตามตัวละคร</option></select></div></div><div class="checks"><label><input type="checkbox" id="thaiVoice" checked> พากย์เสียงภาษาไทย</label><label><input type="checkbox" id="sub" checked> สร้างซับไตเติลไทย</label><label><input type="checkbox" id="music" checked> วางแผนดนตรีประกอบ</label></div><div class="actions"><button class="gold" onclick="generate()">✦ สร้างบทและฉากอัตโนมัติ</button><button class="ghost" onclick="resetAll()">เริ่มใหม่</button></div><div class="notice">โหมดฟรีสร้างคลิป Motion Storyboard จากบทและ Prompt ภายในเบราว์เซอร์ ไม่เรียก API เสียเงิน ไม่ต้องใช้ API Key และดาวน์โหลดคลิปแยกฉากได้</div></div><div class="card"><h3>🖼️ ภาพรวมภาพยนตร์</h3><div class="preview"><div><div class="eyebrow">NOW CREATING</div><h3 id="previewTitle">น้องขนม กับประตูมิติแห่งดวงดาว</h3><div class="muted" id="previewMeta">แฟนตาซี / ผจญภัย • 3 นาที • 768P HD+</div></div></div><div class="stats" style="margin-top:12px"><div class="stat"><b id="sceneCount">0</b><small>ฉาก</small></div><div class="stat"><b id="lineCount">0</b><small>บทพูด</small></div><div class="stat"><b id="subCount">0</b><small>ซับไตเติล</small></div></div><div class="muted" style="font-size:12px;margin-top:13px">สถานะการเตรียมงาน</div><div class="bar"><span id="progress"></span></div></div></div><div class="card"><div class="scenehead"><h3>📽️ สตอรี่บอร์ด / ลำดับฉาก</h3><span class="tag" id="status">ยังไม่มีบท</span></div><div class="actions" style="align-items:center"><button class="gold" id="createAllBtn" onclick="createAllVideos()" disabled>🎬 สร้างวิดีโอครบชุด • ภาพ + เสียงพากย์ + ซับ</button><span id="allVideoStatus" class="muted" style="font-size:12px"></span></div><div class="muted" id="allImageStatus" style="font-size:12px;margin-top:8px"></div><div id="videoCost" class="notice">โหมดฟรี • เร่งสร้างภาพหลายฉากพร้อมกัน • ความเร็วขึ้นอยู่กับผู้ให้บริการภาพและเครือข่าย</div><div id="scenes" class="muted">กด “สร้างบทและฉากอัตโนมัติ” เพื่อเริ่มสร้างภาพยนตร์ของคุณ</div></div></section>
 <section class="tab" id="story"><div class="card"><h3>▤ ห้องเขียนบทภาพยนตร์</h3><p class="muted">ระบบจัดโครงเรื่องเป็น 3 องก์ พร้อมตัวละคร จุดหักเห และบทสนทนา</p><div id="storyOutput" class="muted">ยังไม่มีบทภาพยนตร์ กรุณาสร้างจากหน้าแรกก่อน</div></div></section>
 <section class="tab" id="export"><div class="card"><h3>◫ ส่งออกชุดเตรียมการผลิต</h3><p class="muted">ดาวน์โหลดบทภาพยนตร์ บทพากย์ ซับ และพรอมป์ฉากเป็นไฟล์ข้อความ</p><div class="actions"><button class="gold" onclick="downloadKit()">ดาวน์โหลด Production Kit (.txt)</button><button class="secondary" onclick="copyKit()">คัดลอกบททั้งหมด</button></div><div class="notice">สร้างคลิป Motion Storyboard ฟรีจากข้อความฉาก พร้อมเล่นและดาวน์โหลดเป็นไฟล์วิดีโอ WebM แยกฉาก โดยไม่เรียกบริการ AI แบบเสียเงิน</div></div></section>
@@ -165,12 +165,47 @@ async function getTtsVoiceIndex(){
  const thai=voiceList.filter(v=>/thai|thailand|th[-_]TH|ภาษาไทย/i.test([v.language,v.locale,v.country,v.name,v.edgeVoice,v.edgeVoiceName,v.shortName].join(' ')));
  if(!thai.length)throw new Error('API ไม่ส่งรายการเสียงภาษาไทยกลับมา (พบ '+voiceList.length+' เสียง)');
  const wanted=$('voiceType')?.value||'เสียงผู้หญิง';
- const chosen=wanted==='เสียงผู้ชาย'?(thai.find(v=>/male|ชาย/i.test([v.gender,v.name,v.shortName].join(' ')))||thai[0]):(thai.find(v=>/female|หญิง/i.test([v.gender,v.name,v.shortName].join(' ')))||thai[0]);
- const voice=chosen.edgeVoice||chosen.edgeVoiceName||chosen.shortName||chosen.name||chosen.id;
- const raw=chosen.voiceIndex??chosen.index;
- if(voice===undefined&&raw===undefined)throw new Error('รายการเสียงไทยไม่มี voice id หรือ index');
- cachedThaiVoiceIndex={voice:voice!==undefined?String(voice):undefined,voiceIndex:raw!==undefined?(Number.isNaN(Number(raw))?raw:Number(raw)):undefined};
+ const genderMatch=v=>/female|หญิง/i.test([v.gender,v.name,v.shortName].join(' '));
+ const chosen=wanted==='เสียงผู้ชาย'?(thai.find(v=>/male|ชาย/i.test([v.gender,v.name,v.shortName].join(' ')))||thai[0]):(thai.find(genderMatch)||thai[0]);
+ // SpeechSter documents index (1-based), id or name as accepted identifiers.
+ const candidates=[];
+ const add=(key,value)=>{if(value===undefined||value===null||String(value).trim()==='')return;if(!candidates.some(x=>x[key]===value))candidates.push({[key]:value});};
+ const index=chosen.voiceIndex??chosen.index;
+ if(index!==undefined&&Number.isFinite(Number(index)))add('voiceIndex',Number(index));
+ add('voice',chosen.id);
+ add('voice',chosen.name);
+ add('voice',chosen.edgeVoice);
+ add('voice',chosen.edgeVoiceName);
+ add('voice',chosen.shortName);
+ if(!candidates.length)throw new Error('รายการเสียงไทยไม่มี voiceIndex, id หรือ name');
+ cachedThaiVoiceIndex={candidates};
  return cachedThaiVoiceIndex;
+}
+async function requestThaiTts(text,voiceConfig){
+ const candidates=voiceConfig.candidates||[voiceConfig];
+ let lastError;
+ for(let v=0;v<candidates.length;v++){
+  for(let attempt=1;attempt<=2;attempt++){
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);
+   try{
+    const res=await fetch('https://freeapi.pro/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...candidates[v],text:String(text||'').slice(0,1900),pitch:0,rate:-5}),signal:controller.signal});
+    if(res.ok){
+     const bytes=await res.arrayBuffer();
+     if(bytes.byteLength<100)throw new Error('API ส่งข้อมูลเสียงกลับมาน้อยผิดปกติ');
+     return bytes;
+    }
+    let detail='';try{detail=(await res.text()).slice(0,350);}catch(e){}
+    lastError=new Error('สร้างเสียงไม่สำเร็จ HTTP '+res.status+(detail?' • '+detail:''));
+    if([502,503,504,429].includes(res.status)&&attempt===1){await wait(res.status===429?1800:900);continue;}
+    if(res.status===400||res.status===404)break;
+    if(attempt===2)break;
+   }catch(e){
+    lastError=e.name==='AbortError'?new Error('บริการเสียงพากย์หมดเวลา'):new Error(e.message||'เชื่อมต่อบริการเสียงพากย์ไม่ได้');
+    if(attempt===1){await wait(900);continue;}
+   }finally{clearTimeout(timer);}
+  }
+ }
+ throw lastError||new Error('ไม่สามารถสร้างเสียงพากย์จากเสียงที่เลือกได้');
 }
 async function createSceneVideo(i){
  const s=output[i];if(!s||s.videoStatus==='rendering'||s.videoStatus==='completed')return;
@@ -179,21 +214,8 @@ async function createSceneVideo(i){
  let audioCtx=null,combined=null,recorder=null,objectUrl=null;
  let ownsAudioContext=false;
  try{
-  const voiceIndex=await getTtsVoiceIndex();
-  let ttsResponse,lastTtsError;
-  for(let attempt=1;attempt<=2;attempt++){
-   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);
-   try{
-    ttsResponse=await fetch('https://freeapi.pro/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...((voiceIndex&&typeof voiceIndex==='object'&&voiceIndex.voice)?{voice:voiceIndex.voice}:{voiceIndex:voiceIndex?.voiceIndex??voiceIndex}),text:String(s.dialog||'').slice(0,1900),pitch:0,rate:-5}),signal:controller.signal});
-    if(!ttsResponse.ok)throw new Error('สร้างเสียงพากย์ไม่สำเร็จ (HTTP '+ttsResponse.status+')');
-    break;
-   }catch(e){lastTtsError=e;if(attempt===2)throw new Error(e.name==='AbortError'?'บริการเสียงพากย์หมดเวลา':e.message||'เชื่อมต่อบริการเสียงพากย์ไม่ได้');}
-   finally{clearTimeout(timer);}
-   await wait(900);
-  }
-  if(!ttsResponse)throw lastTtsError||new Error('ไม่ได้รับเสียงพากย์');
-  const audioBytes=await ttsResponse.arrayBuffer();
-  if(!audioBytes.byteLength)throw new Error('ผู้ให้บริการส่งไฟล์เสียงว่าง');
+  const voiceConfig=await getTtsVoiceIndex();
+  const audioBytes=await requestThaiTts(s.dialog,voiceConfig);
   const AudioCtx=window.AudioContext||window.webkitAudioContext;
   if(!AudioCtx)throw new Error('เบราว์เซอร์นี้ไม่รองรับระบบเสียง');
   if(sharedAudioCtx&&sharedAudioCtx.state!=='closed'){audioCtx=sharedAudioCtx;}else{audioCtx=new AudioCtx();ownsAudioContext=true;}
