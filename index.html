@@ -33,7 +33,7 @@ function generate(){
  $('sceneCount').textContent=n;$('lineCount').textContent=n;$('subCount').textContent=$('sub').checked?n:0;
  $('progress').style.width='100%';$('status').textContent='สร้างชุดบทแล้ว';
  kit=['AOFZA AI STUDIO — PRODUCTION KIT',story,'','STORYBOARD PROMPTS',...output.map((s,i)=>(i+1)+'. '+s.prompt)].join(NL);
- $('createAllBtn').disabled=false;$('createAllImagesBtn').disabled=false;$('allImageStatus').textContent='';estimateVideoCost();updateVideoSummary();toast('สร้างโครงเรื่องและฉากเรียบร้อย');
+ $('createAllBtn').disabled=false;$('createAllImagesBtn').disabled=false;$('allImageStatus').textContent='';estimateVideoCost();updateVideoSummary();toast('สร้างบทแล้ว เริ่มผลิตภาพและวิดีโอพร้อมเสียงอัตโนมัติ');setTimeout(()=>runFullProduction(),300);
 }
 function render(title,genre,d){
  $('previewTitle').textContent=title;$('previewMeta').textContent=genre+' • '+d+' นาที • '+$('quality').value;
@@ -108,32 +108,89 @@ function drawVideoFrame(ctx,w,h,s,index,elapsed,total){
  ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
  const drift=Math.sin(elapsed*0.7)*35;
  for(let k=0;k<34;k++){const x=(k*173+elapsed*23)%w,y=(k*97+Math.sin(elapsed+k)*42)%h;ctx.fillStyle='rgba(255,220,160,'+(0.12+(k%4)*0.05)+')';ctx.beginPath();ctx.arc(x,y,2+(k%3),0,Math.PI*2);ctx.fill();}
- if(s.imageElement&&s.imageElement.complete&&s.imageElement.naturalWidth){try{ctx.save();ctx.globalAlpha=.82;ctx.drawImage(s.imageElement,0,0,w,h);ctx.restore();}catch(e){}}
+ if(s.imageElement&&s.imageElement.complete&&s.imageElement.naturalWidth){try{ctx.save();ctx.globalAlpha=1;ctx.drawImage(s.imageElement,0,0,w,h);ctx.restore();}catch(e){}}
  ctx.fillStyle='rgba(3,7,15,.48)';ctx.fillRect(0,h*.52,w,h*.48);
  ctx.save();ctx.translate(drift,0);ctx.fillStyle='rgba(255,255,255,.06)';ctx.font='900 100px system-ui';ctx.fillText('AOFZA',w*.59,h*.22);ctx.restore();
  ctx.fillStyle='#e7b75b';ctx.font='800 25px system-ui';ctx.fillText('AOFZA AI STUDIO  •  SCENE '+String(index+1).padStart(2,'0'),70,78);
  ctx.fillStyle='#ffffff';ctx.font='800 48px system-ui';wrapText(ctx,s.name,70,h*.59,w-140,58,2);
  ctx.fillStyle='#d8e2f2';ctx.font='28px system-ui';wrapText(ctx,s.desc,70,h*.72,w-140,40,3);
- if($('sub').checked){ctx.fillStyle='#f4d18a';ctx.font='700 25px system-ui';wrapText(ctx,s.dialog,70,h*.89,w-140,34,2);}
+ if($('sub').checked){ctx.fillStyle='rgba(0,0,0,.68)';ctx.fillRect(48,h*.83,w-96,100);ctx.fillStyle='#ffffff';ctx.font='700 27px system-ui';wrapText(ctx,s.dialog,w/2,h*.875,w-160,36,2);}
  ctx.fillStyle='rgba(255,255,255,.25)';ctx.fillRect(70,h-42,w-140,5);ctx.fillStyle='#e7b75b';ctx.fillRect(70,h-42,(w-140)*Math.min(1,p),5);
+}
+let cachedThaiVoiceIndex=null;
+async function getTtsVoiceIndex(){
+ if(cachedThaiVoiceIndex!==null)return cachedThaiVoiceIndex;
+ const res=await fetch('https://freeapi.pro/api/voices');
+ if(!res.ok)throw new Error('โหลดรายการเสียงพากย์ไม่สำเร็จ');
+ const data=await res.json(),voices=data.voices||[];
+ const thai=voices.filter(v=>/thai|thailand|th-TH|th_TH/i.test([v.language,v.country,v.name,v.edgeVoice].join(' ')));
+ if(!thai.length)throw new Error('บริการเสียงพากย์ยังไม่มีเสียงภาษาไทยให้เลือก');
+ const wanted=$('voiceType')?.value||'เสียงผู้หญิง';
+ const chosen=wanted==='เสียงผู้ชาย'?(thai.find(v=>/male|ชาย/i.test(v.gender+' '+v.name))||thai[0]):(thai.find(v=>/female|หญิง/i.test(v.gender+' '+v.name))||thai[0]);
+ cachedThaiVoiceIndex=chosen.index||Number(String(chosen.id||'').replace(/\\D/g,''))||null;
+ if(!cachedThaiVoiceIndex)throw new Error('ไม่พบรหัสเสียงภาษาไทย');
+ return cachedThaiVoiceIndex;
 }
 async function createSceneVideo(i){
  const s=output[i];if(!s||s.videoStatus==='rendering'||s.videoStatus==='completed')return;
- if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){s.videoStatus='error';s.videoError='เบราว์เซอร์นี้ไม่รองรับการบันทึกวิดีโอ กรุณาเปิดด้วย Chrome หรือ Safari รุ่นใหม่';render($('title').value,$('genre').value,+$('duration').value);return;}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){s.videoStatus='error';s.videoError='เบราว์เซอร์นี้ไม่รองรับการบันทึกวิดีโอ';render($('title').value,$('genre').value,+$('duration').value);return;}
  s.videoStatus='rendering';s.videoError='';render($('title').value,$('genre').value,+$('duration').value);
- const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;const ctx=canvas.getContext('2d');
- const seconds=+$('clipDuration').value||8,fps=24,total=seconds*1000,stream=canvas.captureStream(fps);
- const mime=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||'';
- let recorder;try{recorder=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:4500000}:undefined);}catch(e){s.videoStatus='error';s.videoError='ไม่สามารถเริ่มบันทึกวิดีโอบนอุปกรณ์นี้ได้';render($('title').value,$('genre').value,+$('duration').value);return;}
- const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
- const done=new Promise((resolve,reject)=>{recorder.onstop=()=>resolve();recorder.onerror=()=>reject(new Error('บันทึกวิดีโอไม่สำเร็จ'));});
- recorder.start(250);const begin=performance.now();
- await new Promise(resolve=>{function frame(now){const elapsed=now-begin;drawVideoFrame(ctx,canvas.width,canvas.height,s,i,elapsed,total);if(elapsed<total)requestAnimationFrame(frame);else resolve();}requestAnimationFrame(frame);});
- recorder.stop();await done;stream.getTracks().forEach(t=>t.stop());
- const type=chunks[0]?.type||mime||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
- const blob=new Blob(chunks,{type}),url=URL.createObjectURL(blob);
- s.videoUrl=url;s.videoFileName='AOFZA-Scene-'+String(i+1).padStart(2,'0')+'.'+ext;s.videoStatus='completed';
- render($('title').value,$('genre').value,+$('duration').value);toast('สร้างคลิป Scene '+(i+1)+' สำเร็จ');
+ try{
+  const voiceIndex=await getTtsVoiceIndex();
+  const tts=await fetch('https://freeapi.pro/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({voiceIndex,text:s.dialog,pitch:0,rate:-5})});
+  if(!tts.ok)throw new Error('สร้างเสียงพากย์ไม่สำเร็จ (HTTP '+tts.status+')');
+  const audioBytes=await tts.arrayBuffer();
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)throw new Error('เบราว์เซอร์นี้ไม่รองรับระบบเสียง');
+  const audioCtx=new AudioCtx();
+  const audioBuffer=await audioCtx.decodeAudioData(audioBytes.slice(0));
+  await audioCtx.resume();
+  const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;const ctx=canvas.getContext('2d');
+  const fps=24,total=Math.max(5000,audioBuffer.duration*1000+500),videoStream=canvas.captureStream(fps);
+  const audioDest=audioCtx.createMediaStreamDestination(),source=audioCtx.createBufferSource();
+  source.buffer=audioBuffer;source.connect(audioDest);
+  const combined=new MediaStream([...videoStream.getVideoTracks(),...audioDest.stream.getAudioTracks()]);
+  const mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+  const recorder=new MediaRecorder(combined,mime?{mimeType:mime,videoBitsPerSecond:4500000}:undefined);
+  const chunks=[];recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data);};
+  const done=new Promise((resolve,reject)=>{recorder.onstop=resolve;recorder.onerror=()=>reject(new Error('บันทึกวิดีโอพร้อมเสียงไม่สำเร็จ'));});
+  recorder.start(250);
+  const begin=performance.now();
+  const drawing=new Promise(resolve=>{function frame(now){const elapsed=now-begin;drawVideoFrame(ctx,canvas.width,canvas.height,s,i,elapsed,total);if(elapsed<total)requestAnimationFrame(frame);else resolve();}requestAnimationFrame(frame);});
+  source.start(0);
+  await Promise.all([drawing,new Promise(resolve=>{source.onended=resolve;})]);
+  await new Promise(resolve=>setTimeout(resolve,350));
+  recorder.stop();await done;
+  combined.getTracks().forEach(t=>t.stop());await audioCtx.close();
+  const type=chunks[0]?.type||mime||'video/webm',ext=type.includes('mp4')?'mp4':'webm';
+  const blob=new Blob(chunks,{type}),url=URL.createObjectURL(blob);
+  s.videoUrl=url;s.videoFileName='AOFZA-Scene-'+String(i+1).padStart(2,'0')+'.'+ext;s.videoStatus='completed';s.audioIncluded=true;
+  render($('title').value,$('genre').value,+$('duration').value);toast('สร้างวิดีโอพร้อมเสียงพากย์ Scene '+(i+1)+' สำเร็จ');
+ }catch(e){s.videoStatus='error';s.videoError=e.message||'เกิดข้อผิดพลาดในการสร้างวิดีโอ';render($('title').value,$('genre').value,+$('duration').value);toast('ฉาก '+(i+1)+': '+s.videoError);}
+}
+async function runFullProduction(){
+ if(!output.length||recordingAll)return;
+ recordingAll=true;$('createAllBtn').disabled=true;$('createAllImagesBtn').disabled=true;
+ try{
+  const missing=output.map((s,i)=>({s,i})).filter(x=>!x.s.imageUrl);
+  for(let k=0;k<missing.length;k++){
+   $('allImageStatus').textContent='ขั้นตอน 1/2 • สร้างภาพฉาก '+(k+1)+'/'+missing.length;
+   await createSceneImage(missing[k].i);
+   if(k<missing.length-1)await wait(46000);
+  }
+  const failedImages=output.filter(s=>!s.imageUrl).length;
+  if(failedImages)throw new Error('สร้างภาพไม่ครบ '+failedImages+' ฉาก กรุณาลองใหม่ แล้วกดสร้างวิดีโออีกครั้ง');
+  const pending=output.map((s,i)=>({s,i})).filter(x=>x.s.videoStatus!=='completed');
+  for(let k=0;k<pending.length;k++){
+   $('allVideoStatus').textContent='ขั้นตอน 2/2 • สร้างวิดีโอพร้อมเสียงพากย์ '+(k+1)+'/'+pending.length;
+   await createSceneVideo(pending[k].i);
+   if(pending[k].s.videoStatus==='error')throw new Error(pending[k].s.videoError);
+  }
+  $('allImageStatus').textContent='ภาพครบทุกฉากแล้ว';
+  $('allVideoStatus').textContent='เสร็จสมบูรณ์ • วิดีโอมีภาพและเสียงพากย์ครบทุกฉาก';
+  toast('ผลิตวิดีโอพร้อมภาพและเสียงพากย์ครบทุกฉากแล้ว');
+ }catch(e){$('allVideoStatus').textContent='หยุดชั่วคราว: '+e.message;toast(e.message);}
+ finally{recordingAll=false;$('createAllBtn').disabled=false;$('createAllImagesBtn').disabled=false;updateVideoSummary();}
 }
 async function createAllVideos(){
  if(!output.length){toast('กรุณาสร้างบทและ Scene ก่อน');return;}
