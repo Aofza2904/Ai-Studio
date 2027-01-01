@@ -49,7 +49,7 @@ function render(title,genre,d){
   const action=state==='rendering'?'<span class="tag">กำลังผลิตในชุดอัตโนมัติ…</span>':state==='completed'?'<span class="tag">พร้อมเล่นและดาวน์โหลด</span>':'<span class="tag">รอผลิตพร้อมภาพและเสียงจากปุ่มสร้างชุด</span>';
   const video=s.videoUrl?'<video controls playsinline preload="metadata" src="'+escapeHtml(s.videoUrl)+'"></video><div class="actions"><a href="'+escapeHtml(s.videoUrl)+'" download="AOFZA-Scene-'+String(i+1).padStart(2,'0')+'.webm">⬇ ดาวน์โหลดวิดีโอฉากนี้</a></div>':'';
   const err=s.videoError?'<p class="muted">'+escapeHtml(s.videoError)+'</p>':'';
-  return '<div class="scene"><div class="scenehead"><b>SCENE '+String(i+1).padStart(2,'0')+' · '+escapeHtml(s.name)+'</b><span class="tag">'+escapeHtml(s.time)+'</span></div><p>'+escapeHtml(s.desc)+'</p><div class="scene-video"><div class="scenehead"><b>ภาพประกอบฉาก</b><span class="tag">'+(s.imageStatus==='loading'?'กำลังสร้าง':s.imageUrl?'สำเร็จ':'รอสร้าง')+'</span></div>'+image+'<div class="actions">'+imageAction+'</div></div><p><b>บทพูด:</b> '+escapeHtml(s.dialog)+'</p><div class="actions"><button class="ghost" onclick="speakScene('+i+')">🔊 ฟังเสียงพากย์ฉากนี้</button></div><details><summary>ดู AI Prompt สำหรับฉาก</summary><p>'+escapeHtml(s.prompt)+'</p><button class="ghost" onclick="copyScenePrompt('+i+')">คัดลอก Prompt</button></details><div class="scene-video"><div class="scenehead"><b>วิดีโอ Scene '+String(i+1).padStart(2,'0')+'</b><span class="tag">'+label+'</span></div><div class="actions">'+action+'</div>'+err+video+'</div></div>';
+  return '<div class="scene"><div class="scenehead"><b>SCENE '+String(i+1).padStart(2,'0')+' · '+escapeHtml(s.name)+'</b><span class="tag">'+escapeHtml(s.time)+'</span></div><p>'+escapeHtml(s.desc)+'</p><div class="scene-video"><div class="scenehead"><b>ภาพประกอบฉาก</b><span class="tag">'+(s.imageStatus==='loading'?'กำลังสร้าง':s.imageStatus==='fallback'?'ใช้ภาพสำรอง':s.imageUrl?'สำเร็จ':'รอสร้าง')+'</span></div>'+image+'<div class="actions">'+imageAction+'</div></div><p><b>บทพูด:</b> '+escapeHtml(s.dialog)+'</p><div class="actions"><button class="ghost" onclick="speakScene('+i+')">🔊 ฟังเสียงพากย์ฉากนี้</button></div><details><summary>ดู AI Prompt สำหรับฉาก</summary><p>'+escapeHtml(s.prompt)+'</p><button class="ghost" onclick="copyScenePrompt('+i+')">คัดลอก Prompt</button></details><div class="scene-video"><div class="scenehead"><b>วิดีโอ Scene '+String(i+1).padStart(2,'0')+'</b><span class="tag">'+label+'</span></div><div class="actions">'+action+'</div>'+err+video+'</div></div>';
  }).join('');
  updateVideoSummary();
 }
@@ -59,6 +59,18 @@ function sceneImagePrompt(s,i){
  return 'Create a single cinematic movie still for scene '+(i+1)+'. Film title: '+title+'. Scene: '+s.name+'. Story action: '+s.desc+'. Genre: '+$('genre').value+'. Visual style: '+style+'. Wide 16:9 composition, beautiful film lighting, rich detailed environment, clear main subject, emotionally expressive, coherent movie storyboard, no words, no letters, no captions, no watermark.';
 }
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
+function makeFallbackSceneImage(s,i){
+ const canvas=document.createElement('canvas');canvas.width=1280;canvas.height=720;
+ const x=canvas.getContext('2d');const g=x.createLinearGradient(0,0,1280,720);
+ g.addColorStop(0,'#101a31');g.addColorStop(.55,'#263b5b');g.addColorStop(1,'#70482e');
+ x.fillStyle=g;x.fillRect(0,0,1280,720);
+ for(let k=0;k<70;k++){x.fillStyle='rgba(255,220,160,'+(0.08+(k%5)*.025)+')';x.beginPath();x.arc((k*197)%1280,(k*113)%720,2+(k%4),0,Math.PI*2);x.fill();}
+ x.fillStyle='rgba(0,0,0,.38)';x.fillRect(0,430,1280,290);
+ x.fillStyle='#e7b75b';x.font='bold 28px system-ui';x.fillText('AOFZA AI STUDIO • SCENE '+String(i+1).padStart(2,'0'),70,90);
+ x.fillStyle='#fff';x.font='bold 52px system-ui';wrapText(x,s.name,70,510,1120,62,2);
+ x.fillStyle='#d8e2f2';x.font='28px system-ui';wrapText(x,s.desc,70,610,1120,40,2);
+ return canvas;
+}
 async function createSceneImage(i){
  const s=output[i];if(!s||s.imageStatus==='loading'||s.imageUrl)return;
  s.imageStatus='loading';s.imageError='';render($('title').value,$('genre').value,+$('duration').value);
@@ -69,18 +81,21 @@ async function createSceneImage(i){
   try{
    const img=new Image();img.crossOrigin='anonymous';
    await new Promise((resolve,reject)=>{
-    const timer=setTimeout(()=>reject(new Error('หมดเวลารอภาพ')),90000);
+    const timer=setTimeout(()=>reject(new Error('หมดเวลารอภาพ')),35000);
     img.onload=()=>{clearTimeout(timer);resolve();};
-    img.onerror=()=>{clearTimeout(timer);reject(new Error('ผู้ให้บริการภาพไม่ตอบสนองหรือจำกัดคำขอ'));};
-    img.src=base+(attempt>1?'&retry='+attempt:'');
+    img.onerror=()=>{clearTimeout(timer);reject(new Error('โหลดภาพจากผู้ให้บริการไม่สำเร็จ'));};
+    img.src=base+(attempt>1?'&retry='+attempt+'&t='+Date.now():'');
    });
    if(!img.naturalWidth)throw new Error('ไฟล์ภาพไม่สมบูรณ์');
    s.imageUrl=img.src;s.imageStatus='completed';s.imageElement=img;lastError=null;break;
-  }catch(e){lastError=e;if(attempt<3)await wait(1200*attempt);}
+  }catch(e){lastError=e;if(attempt<3)await wait(1000*attempt);}
  }
- if(lastError){s.imageStatus='error';s.imageError=lastError.message;toast('สร้างภาพฉาก '+(i+1)+' ไม่สำเร็จ: '+lastError.message);}
+ if(lastError){
+  const fallback=makeFallbackSceneImage(s,i);
+  s.imageElement=fallback;s.imageUrl=fallback.toDataURL('image/png');s.imageStatus='fallback';s.imageError=lastError.message;
+  $('allImageStatus').textContent='ฉาก '+(i+1)+' ใช้ภาพสำรองชั่วคราว เนื่องจากบริการภาพโหลดไม่สำเร็จ';
+ }
  render($('title').value,$('genre').value,+$('duration').value);
- if(s.imageUrl)toast('สร้างภาพฉาก '+(i+1)+' สำเร็จ');
 }
 async function createAllSceneImages(){
  if(!output.length){toast('กรุณาสร้างบทและฉากก่อน');return;}
@@ -141,7 +156,8 @@ async function getTtsVoiceIndex(){
  catch(e){throw new Error(e.name==='AbortError'?'โหลดรายการเสียงพากย์หมดเวลา':e.message||'เชื่อมต่อบริการเสียงพากย์ไม่ได้');}
  finally{clearTimeout(timer);}
  const voices=Array.isArray(data)?data:(data.voices||data.data?.voices||data.data||[]);
- const thai=voices.filter(v=>/thai|thailand|th[-_]TH|ภาษาไทย/i.test([v.language,v.locale,v.country,v.name,v.edgeVoice].join(' ')));
+ const voiceList=Array.isArray(voices)?voices:Object.values(voices||{}).flatMap(v=>Array.isArray(v)?v:(v&&typeof v==='object'?[v]:[]));
+ const thai=voiceList.filter(v=>/thai|thailand|th[-_]TH|ภาษาไทย/i.test([v.language,v.locale,v.country,v.name,v.edgeVoice,v.edgeVoiceName].join(' ')));
  if(!thai.length)throw new Error('ไม่พบเสียงภาษาไทยจากผู้ให้บริการเสียง');
  const wanted=$('voiceType')?.value||'เสียงผู้หญิง';
  const chosen=wanted==='เสียงผู้ชาย'?(thai.find(v=>/male|ชาย/i.test((v.gender||'')+' '+(v.name||'')))||thai[0]):(thai.find(v=>/female|หญิง/i.test((v.gender||'')+' '+(v.name||'')))||thai[0]);
