@@ -150,20 +150,26 @@ function drawVideoFrame(ctx,w,h,s,index,elapsed,total){
 let cachedThaiVoiceIndex=null;
 async function getTtsVoiceIndex(){
  if(cachedThaiVoiceIndex!==null)return cachedThaiVoiceIndex;
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
  let data;
- try{const res=await fetch('https://freeapi.pro/api/voices',{signal:controller.signal});if(!res.ok)throw new Error('โหลดรายการเสียงพากย์ไม่สำเร็จ (HTTP '+res.status+')');data=await res.json();}
- catch(e){throw new Error(e.name==='AbortError'?'โหลดรายการเสียงพากย์หมดเวลา':e.message||'เชื่อมต่อบริการเสียงพากย์ไม่ได้');}
+ try{
+  const res=await fetch('https://freeapi.pro/api/voices',{signal:controller.signal,cache:'no-store'});
+  if(!res.ok)throw new Error('โหลดรายการเสียงพากย์ไม่สำเร็จ (HTTP '+res.status+')');
+  data=await res.json();
+ }catch(e){throw new Error(e.name==='AbortError'?'โหลดรายการเสียงพากย์หมดเวลา':'เชื่อมต่อรายการเสียงพากย์ไม่ได้: '+(e.message||'Network error'));}
  finally{clearTimeout(timer);}
- const voices=Array.isArray(data)?data:(data.voices||data.data?.voices||data.data||[]);
- const voiceList=Array.isArray(voices)?voices:Object.values(voices||{}).flatMap(v=>Array.isArray(v)?v:(v&&typeof v==='object'?[v]:[]));
- const thai=voiceList.filter(v=>/thai|thailand|th[-_]TH|ภาษาไทย/i.test([v.language,v.locale,v.country,v.name,v.edgeVoice,v.edgeVoiceName].join(' ')));
- if(!thai.length)throw new Error('ไม่พบเสียงภาษาไทยจากผู้ให้บริการเสียง');
+ const root=data?.voices??data?.data?.voices??data?.data??data;
+ const voiceList=[];
+ const collect=(v)=>{if(Array.isArray(v)){v.forEach(collect);return;}if(v&&typeof v==='object'){if(v.name||v.edgeVoice||v.edgeVoiceName||v.voiceIndex!==undefined||v.index!==undefined)voiceList.push(v);else Object.values(v).forEach(collect);}};
+ collect(root);
+ const thai=voiceList.filter(v=>/thai|thailand|th[-_]TH|ภาษาไทย/i.test([v.language,v.locale,v.country,v.name,v.edgeVoice,v.edgeVoiceName,v.shortName].join(' ')));
+ if(!thai.length)throw new Error('API ไม่ส่งรายการเสียงภาษาไทยกลับมา (พบ '+voiceList.length+' เสียง)');
  const wanted=$('voiceType')?.value||'เสียงผู้หญิง';
- const chosen=wanted==='เสียงผู้ชาย'?(thai.find(v=>/male|ชาย/i.test((v.gender||'')+' '+(v.name||'')))||thai[0]):(thai.find(v=>/female|หญิง/i.test((v.gender||'')+' '+(v.name||'')))||thai[0]);
- const raw=chosen.index??chosen.voiceIndex??chosen.id;
- if(raw===undefined||raw===null||raw==='')throw new Error('ไม่พบรหัสเสียงภาษาไทย');
- cachedThaiVoiceIndex=Number.isNaN(Number(raw))?raw:Number(raw);
+ const chosen=wanted==='เสียงผู้ชาย'?(thai.find(v=>/male|ชาย/i.test([v.gender,v.name,v.shortName].join(' ')))||thai[0]):(thai.find(v=>/female|หญิง/i.test([v.gender,v.name,v.shortName].join(' ')))||thai[0]);
+ const voice=chosen.edgeVoice||chosen.edgeVoiceName||chosen.shortName||chosen.name||chosen.id;
+ const raw=chosen.voiceIndex??chosen.index;
+ if(voice===undefined&&raw===undefined)throw new Error('รายการเสียงไทยไม่มี voice id หรือ index');
+ cachedThaiVoiceIndex={voice:voice!==undefined?String(voice):undefined,voiceIndex:raw!==undefined?(Number.isNaN(Number(raw))?raw:Number(raw)):undefined};
  return cachedThaiVoiceIndex;
 }
 async function createSceneVideo(i){
@@ -178,7 +184,7 @@ async function createSceneVideo(i){
   for(let attempt=1;attempt<=2;attempt++){
    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);
    try{
-    ttsResponse=await fetch('https://freeapi.pro/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({voiceIndex,text:String(s.dialog||'').slice(0,1900),pitch:0,rate:-5}),signal:controller.signal});
+    ttsResponse=await fetch('https://freeapi.pro/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...((voiceIndex&&typeof voiceIndex==='object'&&voiceIndex.voice)?{voice:voiceIndex.voice}:{voiceIndex:voiceIndex?.voiceIndex??voiceIndex}),text:String(s.dialog||'').slice(0,1900),pitch:0,rate:-5}),signal:controller.signal});
     if(!ttsResponse.ok)throw new Error('สร้างเสียงพากย์ไม่สำเร็จ (HTTP '+ttsResponse.status+')');
     break;
    }catch(e){lastTtsError=e;if(attempt===2)throw new Error(e.name==='AbortError'?'บริการเสียงพากย์หมดเวลา':e.message||'เชื่อมต่อบริการเสียงพากย์ไม่ได้');}
