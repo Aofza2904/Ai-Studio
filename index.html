@@ -44,7 +44,7 @@ function copyKit(){if(!kit){toast('กรุณาสร้างบทก่อ
 </script></body></html>+total.toFixed(2)+' (ยังไม่รวมภาษีหรือค่าธรรมเนียมที่อาจมี) • คิดเงินจริงตามความยาวและความละเอียดที่สร้างสำเร็จ';
 }
 function scenePrompt(s,i){
-  return 'Create an 8-second cinematic shot for the film "'+$('title').value+'". Scene '+(i+1)+': '+s.prompt+'. Maintain the exact same main character identity, face, hairstyle, clothing, proportions and visual design across every scene; consistent world, lighting and color grade; coherent beginning, middle and end action; cinematic camera movement; no captions, no text, no watermark.';
+  return 'Create a '+$('clipDuration').value+'-second cinematic shot for the film "'+$('title').value+'". Scene '+(i+1)+': '+s.prompt+'. Maintain the exact same main character identity, face, hairstyle, clothing, proportions and visual design across every scene; consistent world, lighting and color grade; coherent beginning, middle and end action; cinematic camera movement; no captions, no text, no watermark.';
 }
 async function createSceneVideo(i){
   const s=output[i];if(!s||['submitting','queued','in_progress','completed'].includes(s.videoStatus))return;
